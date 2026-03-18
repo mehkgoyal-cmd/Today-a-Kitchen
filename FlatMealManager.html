@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Flat Meals</title>
+
+<!-- PWA manifest inline -->
+<script>
+const manifestData = {
+  name: "Flat Meals",
+  short_name: "Flat Meals",
+  description: "Meal planner for Mehak, Pragya & Ishika",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#FDF6EE",
+  theme_color: "#C8822A",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23C8822A'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle'%3E%F0%9F%8D%BD%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+  ]
+};
+const _mblob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const _murl = URL.createObjectURL(_mblob);
+document.write('<link rel="manifest" href="'+_murl+'">');
+</script>
+
+<!-- iOS PWA support -->
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Flat Meals"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#C8822A"/>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23C8822A'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle'%3E%F0%9F%8D%BD%3C/text%3E%3C/svg%3E"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#FDF6EE;--card:#FFFAF4;--card2:#FFF3E2;
+  --amber:#C8822A;--amber-d:#A06020;--amber-l:#F5DEB3;--amber-p:#FEF4E3;
+  --green:#4A7A3A;--green-l:#D4E8C4;
+  --text:#3A2D1E;--t2:#7A6248;--t3:#B09878;
+  --border:#E8D5B4;--border2:#D4B890;
+  --m:#D05030;--m-bg:#FDEEE8;
+  --pr:#4A7A3A;--pr-bg:#EAF3E2;
+  --is:#6A50A0;--is-bg:#EDE8F5;
+  --r:12px;--r2:18px;--r3:24px;
+  --shadow:0 2px 12px rgba(58,45,30,0.08);
+  --shadow2:0 4px 24px rgba(58,45,30,0.13);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;overscroll-behavior:none;}
+body{display:flex;flex-direction:column;max-width:480px;margin:0 auto;min-height:100dvh;}
+.hdr{background:var(--card);border-bottom:1px solid var(--border);padding:14px 18px 10px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow);}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.hdr-title{font-family:'Lora',serif;font-size:20px;font-weight:600;color:var(--text);}
+.main-tabs{display:flex;gap:4px;}
+.main-tab{flex:1;padding:7px 4px;text-align:center;font-size:11px;font-weight:700;border:none;background:none;color:var(--t3);cursor:pointer;border-radius:var(--r);transition:all 0.18s;font-family:'Nunito',sans-serif;}
+.main-tab.active{background:var(--amber-p);color:var(--amber);}
+.scroll{flex:1;overflow-y:auto;padding:14px 14px 90px;-webkit-overflow-scrolling:touch;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow);}
+.card-title{font-family:'Lora',serif;font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.card-title .ico{font-size:17px;}
+/* Hero */
+.resp-hero{background:linear-gradient(135deg,#FEF0D8 0%,#FDE8C0 100%);border:1px solid var(--amber-l);border-radius:var(--r3);padding:16px;margin-bottom:12px;box-shadow:var(--shadow2);}
+.resp-row{display:flex;align-items:center;gap:14px;}
+.resp-av{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.12);}
+.resp-name{font-family:'Lora',serif;font-size:20px;font-weight:600;color:var(--text);}
+.resp-label{font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:2px;}
+.resp-sub{font-size:11px;color:var(--t2);margin-top:3px;line-height:1.5;}
+.week-strip{display:flex;gap:5px;margin-top:14px;}
+.wd{flex:1;height:30px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--t3);background:var(--card);}
+.wd.done{background:var(--amber-l);color:var(--amber-d);border-color:var(--amber-l);}
+.wd.today{background:var(--amber);color:#fff;border-color:var(--amber);}
+.wd.skipped{background:#F5EEE8;color:var(--t3);text-decoration:line-through;}
+.wd.cooked{background:var(--green-l);color:var(--green);border-color:var(--green-l);}
+/* Flatmate rows */
+.fm-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--border);}
+.fm-row:last-child{border-bottom:none;}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;}
+.av-m{background:var(--m-bg);color:var(--m);}
+.av-p{background:var(--pr-bg);color:var(--pr);}
+.av-i{background:var(--is-bg);color:var(--is);}
+.fm-name{font-size:13px;font-weight:700;min-width:62px;color:var(--text);}
+.pill-group{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
+.pill{font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;border:1.5px solid var(--border);background:var(--card2);color:var(--t2);cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.15s;}
+.pill:active{transform:scale(0.95);}
+.pill.p-eat{background:#EAF3E2;color:#3A6030;border-color:#A0CE8C;}
+.pill.p-skip{background:#F5EEE8;color:#806040;border-color:var(--border2);}
+.pill.p-away{background:#FDEEE8;color:#C04020;border-color:#F0A080;}
+.skip-all{width:100%;margin-top:10px;padding:10px 14px;font-size:12px;font-weight:700;border-radius:var(--r);border:2px dashed var(--border2);background:transparent;color:var(--t2);cursor:pointer;font-family:'Nunito',sans-serif;text-align:center;transition:all 0.15s;}
+.skip-all.active{background:#FDEEE8;color:#C04020;border-color:#F0A080;}
+/* Notice */
+.notice{font-size:12px;padding:9px 12px;border-radius:var(--r);margin-bottom:10px;font-weight:600;line-height:1.5;}
+.n-ok{background:#EAF3E2;color:#3A6030;}
+.n-warn{background:#FDEEE8;color:#C04020;}
+.n-info{background:var(--amber-p);color:var(--amber-d);}
+.n-gray{background:var(--card2);color:var(--t2);}
+.n-purple{background:var(--is-bg);color:var(--is);}
+/* Meal tabs */
+.meal-tabs{display:flex;gap:8px;margin-bottom:12px;}
+.meal-tab{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:700;border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;color:var(--t2);background:var(--card2);font-family:'Nunito',sans-serif;transition:all 0.18s;}
+.meal-tab.active{background:var(--amber-p);color:var(--amber);border-color:var(--amber-l);}
+/* Suggest button */
+.sug-btn{width:100%;padding:13px;font-size:14px;font-weight:800;border-radius:var(--r);border:none;background:var(--amber);color:#fff;cursor:pointer;font-family:'Nunito',sans-serif;letter-spacing:0.02em;box-shadow:0 3px 12px rgba(200,130,42,0.35);transition:opacity 0.15s;}
+.sug-btn:active{transform:scale(0.98);}
+/* Suggestion cards */
+.sug-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:13px 14px;margin-top:9px;border-left:4px solid var(--amber);box-shadow:var(--shadow);}
+.sug-name{font-family:'Lora',serif;font-size:15px;font-weight:600;color:var(--text);}
+.sug-reason{font-size:12px;color:var(--t2);margin-top:5px;line-height:1.6;}
+.sug-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.tag{font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;}
+.tag-m{background:var(--m-bg);color:var(--m);}
+.tag-p{background:var(--pr-bg);color:var(--pr);}
+.tag-i{background:var(--is-bg);color:var(--is);}
+/* Select cooked dish */
+.select-cooked-btn{width:100%;margin-top:8px;padding:9px;font-size:12px;font-weight:700;border-radius:var(--r);border:1.5px solid var(--green);background:var(--green-l);color:var(--green);cursor:pointer;font-family:'Nunito',sans-serif;text-align:center;}
+.cooked-select{width:100%;font-size:13px;padding:9px 12px;border-radius:var(--r);border:1.5px solid var(--border2);background:#fff;color:var(--text);font-family:'Nunito',sans-serif;margin-top:8px;margin-bottom:8px;}
+.cooked-confirm-btn{padding:9px 20px;font-size:12px;font-weight:800;border-radius:var(--r);border:none;background:var(--green);color:#fff;cursor:pointer;font-family:'Nunito',sans-serif;}
+/* Today's cooked banner */
+.cooked-banner{background:var(--green-l);border:1px solid #A0CE8C;border-radius:var(--r2);padding:12px 14px;margin-top:10px;display:flex;align-items:center;gap:10px;}
+.cooked-banner-text{font-size:13px;font-weight:700;color:var(--green);}
+.cooked-banner-dish{font-family:'Lora',serif;font-size:15px;font-weight:600;color:var(--green);}
+/* Dish list */
+.dish-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.dish-item{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:9px 10px;display:flex;align-items:flex-start;gap:7px;position:relative;}
+.dish-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.di-name{font-size:12px;font-weight:700;color:var(--text);line-height:1.4;}
+.di-pref{font-size:10px;color:var(--t2);margin-top:2px;line-height:1.4;}
+.wknd-tag{font-size:9px;background:var(--is-bg);color:var(--is);padding:1px 6px;border-radius:8px;font-weight:700;margin-left:4px;}
+.del-btn{font-size:11px;color:var(--t3);cursor:pointer;background:none;border:none;font-family:'Nunito',sans-serif;padding:2px 5px;flex-shrink:0;}
+/* Add dish form */
+.add-form{background:var(--amber-p);border:1.5px dashed var(--amber-l);border-radius:var(--r2);padding:14px;margin-top:10px;}
+.add-form-title{font-size:13px;font-weight:800;color:var(--amber);margin-bottom:10px;}
+.form-input{width:100%;font-size:13px;padding:9px 12px;border-radius:var(--r);border:1.5px solid var(--border2);background:#fff;color:var(--text);font-family:'Nunito',sans-serif;margin-bottom:10px;}
+.form-input:focus{outline:none;border-color:var(--amber);}
+.cb-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;}
+.cb-label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;}
+.cb-label input{width:15px;height:15px;cursor:pointer;accent-color:var(--amber);}
+.add-btn{padding:9px 20px;font-size:13px;font-weight:800;border-radius:var(--r);border:none;background:var(--amber);color:#fff;cursor:pointer;font-family:'Nunito',sans-serif;}
+.add-btn:active{transform:scale(0.96);}
+/* Schedule */
+.sched-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--border);}
+.sched-row:last-child{border-bottom:none;}
+.sched-row.current{background:var(--amber-p);border-radius:var(--r);padding:11px 12px;margin:4px -12px;border:none;}
+.curr-badge{font-size:10px;background:var(--amber);color:#fff;padding:2px 8px;border-radius:10px;font-weight:800;margin-left:6px;}
+/* Away period form */
+.away-form{background:var(--m-bg);border:1.5px dashed #F0A080;border-radius:var(--r2);padding:14px;margin-top:10px;}
+.away-form-title{font-size:13px;font-weight:800;color:var(--m);margin-bottom:10px;}
+.form-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+.form-label{font-size:11px;font-weight:700;color:var(--t2);min-width:50px;}
+.date-input{flex:1;font-size:13px;padding:8px 10px;border-radius:var(--r);border:1.5px solid var(--border2);background:#fff;color:var(--text);font-family:'Nunito',sans-serif;}
+.away-period-item{background:#fff;border:1px solid #F0A080;border-radius:var(--r);padding:9px 12px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;}
+.away-period-text{font-size:12px;font-weight:700;color:var(--m);}
+.away-period-dates{font-size:11px;color:var(--t2);margin-top:2px;}
+/* Manual reset */
+.reset-btn{width:100%;padding:10px;font-size:12px;font-weight:800;border-radius:var(--r);border:1.5px solid var(--is);background:var(--is-bg);color:var(--is);cursor:pointer;font-family:'Nunito',sans-serif;margin-top:8px;}
+/* Sync */
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#4A7A3A;display:inline-block;margin-right:5px;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.sync-label{font-size:11px;color:var(--t2);display:flex;align-items:center;}
+/* Loading */
+.loading{display:flex;gap:6px;align-items:center;justify-content:center;padding:20px;}
+.ldot{width:9px;height:9px;border-radius:50%;background:var(--amber);animation:ld 1.2s ease-in-out infinite;}
+.ldot:nth-child(2){animation-delay:0.2s;}.ldot:nth-child(3){animation-delay:0.4s;}
+@keyframes ld{0%,80%,100%{opacity:0.3;transform:scale(0.75);}40%{opacity:1;transform:scale(1);}}
+.err{font-size:12px;color:#C04020;background:#FDEEE8;padding:9px 12px;border-radius:var(--r);margin-top:8px;font-weight:600;}
+.page{display:none;}.page.active{display:block;}
+.safe-bottom{height:env(safe-area-inset-bottom,0px);}
+.section-mini-label{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:0.06em;margin:14px 0 7px;}
+select.form-input{appearance:none;-webkit-appearance:none;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="hdr-title">🍽 Flat Meals</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="sync-label"><span class="sync-dot"></span>Live</div>
+      <div style="font-size:11px;color:var(--t2);font-weight:600;" id="hdr-date"></div>
+    </div>
+  </div>
+  <div class="main-tabs">
+    <button class="main-tab active" onclick="showPage('today')">Today</button>
+    <button class="main-tab" onclick="showPage('dishes')">Dishes</button>
+    <button class="main-tab" onclick="showPage('schedule')">Schedule</button>
+    <button class="main-tab" onclick="showPage('away')">Away</button>
+  </div>
+</div>
+
+<div class="scroll" id="scroll">
+
+  <!-- TODAY -->
+  <div class="page active" id="page-today">
+    <div id="resp-hero"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="ico">👥</span> Who's eating today?</div>
+      <div id="fm-rows"></div>
+      <button class="skip-all" id="skip-all-btn" onclick="toggleSkipAll()">🚫 No meals today — skip this day</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ico">✨</span> What to cook?</div>
+      <div class="meal-tabs">
+        <div class="meal-tab active" id="mt-b" onclick="setMeal('breakfast')">☀️ Breakfast</div>
+        <div class="meal-tab" id="mt-d" onclick="setMeal('dinner')">🌙 Dinner</div>
+      </div>
+      <div id="meal-notices"></div>
+      <div id="cooked-today-banner"></div>
+      <button class="sug-btn" onclick="getSuggestions()">Get suggestions ✦</button>
+      <div id="sug-area"></div>
+      <div id="select-cooked-area"></div>
+    </div>
+  </div>
+
+  <!-- DISHES -->
+  <div class="page" id="page-dishes">
+    <div class="card">
+      <div class="card-title"><span class="ico">🌅</span> Breakfast dishes</div>
+      <div id="b-dishes"></div>
+      <div class="add-form">
+        <div class="add-form-title">+ Add breakfast dish</div>
+        <input class="form-input" id="new-b-name" placeholder="Dish name…" />
+        <div class="section-mini-label">Who likes it?</div>
+        <div class="cb-row">
+          <label class="cb-label"><input type="checkbox" id="nb-m" checked/><span style="color:var(--m)">Mehak</span></label>
+          <label class="cb-label"><input type="checkbox" id="nb-p" checked/><span style="color:var(--pr)">Pragya</span></label>
+          <label class="cb-label"><input type="checkbox" id="nb-i" checked/><span style="color:var(--is)">Ishika</span></label>
+        </div>
+        <div class="section-mini-label">Weekend only?</div>
+        <div class="cb-row" style="margin-bottom:12px;">
+          <label class="cb-label"><input type="checkbox" id="nb-we"/> Weekend dish</label>
+        </div>
+        <button class="add-btn" onclick="addDish('breakfast')">Add dish</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico">🌙</span> Dinner dishes</div>
+      <div id="d-dishes"></div>
+      <div class="add-form">
+        <div class="add-form-title">+ Add dinner dish</div>
+        <input class="form-input" id="new-d-name" placeholder="Dish name…" />
+        <div class="section-mini-label">Who likes it?</div>
+        <div class="cb-row" style="margin-bottom:12px;">
+          <label class="cb-label"><input type="checkbox" id="nd-m" checked/><span style="color:var(--m)">Mehak</span></label>
+          <label class="cb-label"><input type="checkbox" id="nd-p" checked/><span style="color:var(--pr)">Pragya</span></label>
+          <label class="cb-label"><input type="checkbox" id="nd-i" checked/><span style="color:var(--is)">Ishika</span></label>
+        </div>
+        <button class="add-btn" onclick="addDish('dinner')">Add dish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="page" id="page-schedule">
+    <div class="card">
+      <div class="card-title"><span class="ico">📅</span> Responsibility rotation</div>
+      <div id="sched-rows"></div>
+      <div class="notice n-gray" style="margin-top:12px;font-size:11px;">Skipped days don't count toward the 7-day cycle. If assigned person is away, duty goes to whoever was responsible longest ago.</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico">🔄</span> Manual override</div>
+      <div class="notice n-purple" style="margin-bottom:12px;">Use this if the automatic rotation needs a correction — e.g. someone covered for another.</div>
+      <div class="section-mini-label">Assign duty to</div>
+      <select class="form-input" id="manual-resp-select" style="margin-bottom:10px;">
+        <option value="mehak">Mehak</option>
+        <option value="pragya">Pragya</option>
+        <option value="ishika">Ishika</option>
+      </select>
+      <div class="section-mini-label">From date</div>
+      <input type="date" class="form-input" id="manual-from-date" style="margin-bottom:10px;"/>
+      <button class="reset-btn" onclick="manualReset()">✦ Apply manual assignment</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico">📊</span> Days served</div>
+      <div id="days-served"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ico">🍳</span> Cooked this week</div>
+      <div id="cooked-history"></div>
+    </div>
+  </div>
+
+  <!-- AWAY -->
+  <div class="page" id="page-away">
+    <div class="card">
+      <div class="card-title"><span class="ico">✈️</span> Plan away periods</div>
+      <div class="notice n-warn" style="margin-bottom:12px;">Set dates when someone will be away from the city. The app will automatically handle responsibility reassignment during these periods.</div>
+      <div class="away-form">
+        <div class="away-form-title">+ Add away period</div>
+        <div class="form-row">
+          <span class="form-label">Who</span>
+          <select class="form-input" id="away-who" style="margin-bottom:0;">
+            <option value="mehak">Mehak</option>
+            <option value="pragya">Pragya</option>
+            <option value="ishika">Ishika</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <span class="form-label">From</span>
+          <input type="date" class="date-input" id="away-from"/>
+        </div>
+        <div class="form-row">
+          <span class="form-label">To</span>
+          <input type="date" class="date-input" id="away-to"/>
+        </div>
+        <button class="add-btn" style="margin-top:6px;" onclick="addAwayPeriod()">Save away period</button>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="section-mini-label">Upcoming & active away periods</div>
+        <div id="away-periods-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="safe-bottom"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC8qI97yzv7hm6A_3P8GDLoHebIOy3SDaU",
+  authDomain: "today-s-kitchen.firebaseapp.com",
+  databaseURL: "https://today-s-kitchen-default-rtdb.firebaseio.com",
+  projectId: "today-s-kitchen",
+  storageBucket: "today-s-kitchen.firebasestorage.app",
+  messagingSenderId: "744629552747",
+  appId: "1:744629552747:web:7ad27500da14f25a49932e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const FM_LIST = [
+  {id:'mehak', name:'Mehak', initials:'ME', av:'av-m', color:'var(--m)'},
+  {id:'pragya', name:'Pragya', initials:'PR', av:'av-p', color:'var(--pr)'},
+  {id:'ishika', name:'Ishika', initials:'IS', av:'av-i', color:'var(--is)'},
+];
+const TAG_CLASS = {mehak:'tag-m', pragya:'tag-p', ishika:'tag-i'};
+const DAYS = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const DEFAULT_DISHES = {
+  breakfast:[
+    {name:'Masala Idli',likes:['mehak','pragya','ishika'],weekend:true},
+    {name:'Pyaz Parantha',likes:['mehak','pragya'],weekend:false},
+    {name:'Aloo Parantha',likes:['ishika'],weekend:false},
+    {name:'Poha',likes:['mehak','pragya','ishika'],weekend:false},
+    {name:'Oats',likes:['mehak','ishika'],weekend:false},
+    {name:'Uttapam',likes:['mehak','pragya','ishika'],weekend:false},
+    {name:'Besan Chila',likes:['mehak','pragya','ishika'],weekend:false},
+    {name:'Bread Poha',likes:['pragya','ishika'],weekend:false},
+    {name:'Bread Sandwich',likes:['pragya','mehak'],weekend:false},
+    {name:'Egg',likes:['mehak','ishika'],weekend:false},
+    {name:'Gobi Parantha',likes:['mehak','ishika'],weekend:false},
+    {name:'Methi Parantha',likes:['mehak','ishika'],weekend:false},
+    {name:'Palak ka Parantha',likes:['mehak','pragya','ishika'],weekend:false},
+    {name:'Upma',likes:['pragya','ishika'],weekend:false},
+    {name:'Sprouts',likes:['mehak','pragya'],weekend:false},
+    {name:'Daal Parantha',likes:['mehak','pragya','ishika'],weekend:false},
+    {name:'Bread Roll',likes:['pragya','ishika'],weekend:false},
+    {name:'Chole Bhature/Puri',likes:['pragya','ishika'],weekend:false},
+    {name:'Paneer Parantha',likes:['mehak','pragya','ishika'],weekend:false},
+  ],
+  dinner:[
+    {name:'Paneer Bhurji',likes:['mehak','pragya','ishika']},
+    {name:'Paneer Gravy',likes:['mehak']},
+    {name:'Bhindi + Dal',likes:['mehak','pragya','ishika']},
+    {name:'White Chole',likes:['mehak','pragya','ishika']},
+    {name:'Black Chane',likes:['mehak','pragya','ishika']},
+    {name:'Kadhi',likes:['mehak','pragya','ishika']},
+    {name:'Rajmah',likes:['mehak','pragya','ishika']},
+    {name:'Gobhi',likes:['ishika','mehak']},
+    {name:'Pulao',likes:['mehak','pragya','ishika']},
+    {name:'Mix Veg',likes:['mehak','pragya','ishika']},
+    {name:'Palak Paneer',likes:['mehak','ishika']},
+    {name:'Dosa',likes:['mehak','pragya','ishika']},
+    {name:'Daal Chawal',likes:['ishika','pragya']},
+    {name:'Gajar Matar',likes:['mehak','pragya','ishika']},
+    {name:'Aloo Matar',likes:['mehak','pragya','ishika']},
+    {name:'Aloo',likes:['ishika','pragya']},
+    {name:'Pav Bhaji',likes:['mehak','pragya','ishika']},
+    {name:'Lauki',likes:['mehak','pragya','ishika']},
+  ]
+};
+
+const DEFAULT_STATE = {
+  flatmates:{
+    mehak:{away:false, eating:true},
+    pragya:{away:false, eating:true},
+    ishika:{away:false, eating:true},
+  },
+  skipAll: false,
+  skippedDays: [],
+  lastServed: {mehak:'2026-03-10', pragya:'2026-03-03', ishika:'2026-02-25'},
+  daysServed: {mehak:0, pragya:0, ishika:0},
+  cycleStart: '2026-03-10',
+  dishes: DEFAULT_DISHES,
+  cookedDishes: {},   // { "2026-03-17": { breakfast: "Poha", dinner: "Rajmah" } }
+  awayPeriods: [],    // [{ id, who, from, to }]
+  lastUpdated: ''
+};
+
+let S = JSON.parse(JSON.stringify(DEFAULT_STATE));
+let activeMeal = 'breakfast';
+let activePage = 'today';
+let ignoreNextUpdate = false;
+let showCookedSelect = false;
+
+const todayDate = new Date();
+const todayStr = todayDate.toISOString().split('T')[0];
+const dayOfWeek = todayDate.getDay()===0?6:todayDate.getDay()-1;
+const isWeekend = todayDate.getDay()===0||todayDate.getDay()===6;
+
+document.getElementById('hdr-date').textContent = `${todayDate.getDate()} ${MONTHS[todayDate.getMonth()]}`;
+// Pre-fill today's date in away form
+document.getElementById('away-from').value = todayStr;
+document.getElementById('away-to').value = todayStr;
+document.getElementById('manual-from-date').value = todayStr;
+
+// ── Firebase ─────────────────────────────────────────────────────────────────
+function saveToFirebase(){
+  ignoreNextUpdate = true;
+  set(ref(db,'mealmanager'), {...S, lastUpdated: new Date().toISOString()})
+    .then(()=>{ setTimeout(()=>ignoreNextUpdate=false, 1500); })
+    .catch(e=>{ ignoreNextUpdate=false; console.error(e); });
+}
+
+onValue(ref(db,'mealmanager'), snap=>{
+  if(ignoreNextUpdate) return;
+  const data = snap.val();
+  if(!data){ saveToFirebase(); return; }
+  if(!data.dishes) data.dishes = DEFAULT_DISHES;
+  if(!data.cookedDishes) data.cookedDishes = {};
+  if(!data.awayPeriods) data.awayPeriods = [];
+  S = {...DEFAULT_STATE, ...data};
+  // Re-check away status from periods
+  updateAwayFromPeriods();
+  renderAll();
+});
+
+// ── Away period logic ─────────────────────────────────────────────────────────
+function updateAwayFromPeriods(){
+  FM_LIST.forEach(f=>{
+    const isAwayToday = (S.awayPeriods||[]).some(p=>{
+      return p.who===f.id && todayStr>=p.from && todayStr<=p.to;
+    });
+    if(isAwayToday && !S.flatmates[f.id].away){
+      S.flatmates[f.id].away = true;
+      S.flatmates[f.id].eating = false;
+    }
+  });
+}
+
+// ── Responsibility logic ──────────────────────────────────────────────────────
+function getResponsible(){
+  const cycle = new Date(S.cycleStart);
+  const msWeek = 7*24*3600*1000;
+  const weekIdx = Math.floor((todayDate - cycle)/msWeek);
+  const baseId = FM_LIST[((weekIdx%3)+3)%3].id;
+  const isBaseAway = isPersonAwayToday(baseId);
+  if(!isBaseAway) return FM_LIST.find(f=>f.id===baseId);
+  const present = FM_LIST.filter(f=>f.id!==baseId && !isPersonAwayToday(f.id));
+  if(!present.length) return FM_LIST.find(f=>f.id===baseId);
+  present.sort((a,b)=> new Date(S.lastServed[a.id]) - new Date(S.lastServed[b.id]));
+  return present[0];
+}
+
+function isPersonAwayToday(id){
+  // Check toggle state or away periods
+  if(S.flatmates[id].away) return true;
+  return (S.awayPeriods||[]).some(p=>p.who===id && todayStr>=p.from && todayStr<=p.to);
+}
+
+// ── Cooked dishes helpers ─────────────────────────────────────────────────────
+function getCookedToday(meal){
+  return (S.cookedDishes||{})[todayStr]?.[meal] || null;
+}
+
+// Get dishes cooked in the past 7 days (to exclude from recommendations)
+function getRecentlyCooked(meal){
+  const recent = new Set();
+  const cooked = S.cookedDishes || {};
+  for(let i=1; i<=7; i++){
+    const d = new Date(todayDate);
+    d.setDate(d.getDate()-i);
+    const ds = d.toISOString().split('T')[0];
+    if(cooked[ds]?.[meal]) recent.add(cooked[ds][meal]);
+  }
+  return recent;
+}
+
+// ── Render all ────────────────────────────────────────────────────────────────
+function renderAll(){
+  renderHero();
+  renderFlatmates();
+  renderMealNotices();
+  renderCookedBanner();
+  if(activePage==='dishes') renderDishes();
+  if(activePage==='schedule') renderSchedule();
+  if(activePage==='away') renderAwayPage();
+}
+
+function renderHero(){
+  const r = getResponsible();
+  const cycle = new Date(S.cycleStart);
+  const msWeek = 7*24*3600*1000;
+  const weekIdx = Math.floor((todayDate - cycle)/msWeek);
+  const baseId = FM_LIST[((weekIdx%3)+3)%3].id;
+  const isSub = r.id !== baseId;
+  const baseName = FM_LIST.find(f=>f.id===baseId).name;
+  const weekStart = new Date(todayDate);
+  weekStart.setDate(todayDate.getDate()-dayOfWeek);
+
+  document.getElementById('resp-hero').innerHTML=`
+    <div class="resp-hero">
+      <div class="resp-row">
+        <div class="resp-av ${r.av}">${r.initials}</div>
+        <div>
+          <div class="resp-label">On duty this week</div>
+          <div class="resp-name">${r.name}</div>
+          <div class="resp-sub">${isSub?`Covering for ${baseName} (away) · longest-ago rule`:'Assigned rotation'}</div>
+        </div>
+      </div>
+      <div class="week-strip">${DAYS.map((d,i)=>{
+        const date=new Date(weekStart); date.setDate(weekStart.getDate()+i);
+        const ds = date.toISOString().split('T')[0];
+        const isSkip = (S.skippedDays||[]).includes(ds);
+        const hasCooked = S.cookedDishes?.[ds];
+        return `<div class="wd ${i<dayOfWeek?'done':''} ${i===dayOfWeek?'today':''} ${isSkip?'skipped':''} ${hasCooked&&!isSkip?'cooked':''}" title="${hasCooked?'B:'+( hasCooked.breakfast||'–')+' D:'+(hasCooked.dinner||'–'):''}">${d}</div>`;
+      }).join('')}</div>
+    </div>`;
+}
+
+function renderFlatmates(){
+  const skipBtn = document.getElementById('skip-all-btn');
+  const container = document.getElementById('fm-rows');
+  if(S.skipAll){
+    skipBtn.classList.add('active');
+    skipBtn.textContent='🚫 Today is skipped — tap to undo';
+    container.innerHTML=`<div class="notice n-warn">Today is a skipped day — no meals, cook doesn't need instructions. This day won't count toward the 7-day cycle.</div>`;
+    return;
+  }
+  skipBtn.classList.remove('active');
+  skipBtn.textContent='🚫 No meals today — skip this day';
+  container.innerHTML = FM_LIST.map(f=>{
+    const isAway = isPersonAwayToday(f.id);
+    const fs = S.flatmates[f.id];
+    const awayPeriod = (S.awayPeriods||[]).find(p=>p.who===f.id && todayStr>=p.from && todayStr<=p.to);
+    return `<div class="fm-row">
+      <div class="av ${f.av}">${f.initials}</div>
+      <div style="flex:1;">
+        <div class="fm-name">${f.name}</div>
+        ${awayPeriod?`<div style="font-size:10px;color:var(--m);">Away until ${fmtDate(awayPeriod.to)}</div>`:''}
+      </div>
+      <div class="pill-group">
+        ${!awayPeriod?`<button class="pill ${isAway?'p-away':''}" onclick="toggleAway('${f.id}')">${isAway?'✈ Away':'Away'}</button>`:'<span class="pill p-away">✈ Away</span>'}
+        ${!isAway?`
+          <button class="pill ${fs.eating?'p-eat':''}" onclick="setEat('${f.id}',true)">Eating</button>
+          <button class="pill ${!fs.eating?'p-skip':''}" onclick="setEat('${f.id}',false)">Skip</button>
+        `:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMealNotices(){
+  if(S.skipAll){document.getElementById('meal-notices').innerHTML='';return;}
+  const eaters = FM_LIST.filter(f=>!isPersonAwayToday(f.id) && S.flatmates[f.id].eating);
+  const away = FM_LIST.filter(f=>isPersonAwayToday(f.id));
+  let h='';
+  if(away.length) h+=`<div class="notice n-warn">${away.map(f=>f.name).join(' & ')} ${away.length>1?'are':'is'} away from the city.</div>`;
+  if(eaters.length) h+=`<div class="notice n-ok">Eating today: ${eaters.map(f=>`<span style="color:${f.color}">${f.name}</span>`).join(', ')}</div>`;
+  else if(!S.skipAll) h+=`<div class="notice n-gray">No one is eating — use the skip button if this is the case.</div>`;
+  document.getElementById('meal-notices').innerHTML=h;
+}
+
+function renderCookedBanner(){
+  const c = getCookedToday(activeMeal);
+  const bannerEl = document.getElementById('cooked-today-banner');
+  const selectEl = document.getElementById('select-cooked-area');
+  if(c){
+    bannerEl.innerHTML=`<div class="cooked-banner">
+      <span style="font-size:20px;">✅</span>
+      <div>
+        <div class="cooked-banner-text">Cooked today (${activeMeal})</div>
+        <div class="cooked-banner-dish">${c}</div>
+      </div>
+      <button class="pill" style="margin-left:auto;" onclick="clearCooked('${activeMeal}')">Change</button>
+    </div>`;
+    selectEl.innerHTML='';
+  } else {
+    bannerEl.innerHTML='';
+    selectEl.innerHTML=`<button class="select-cooked-btn" onclick="showCookedPicker()">✓ Mark what was cooked today</button><div id="cooked-picker"></div>`;
+  }
+}
+
+function fmtDate(str){
+  if(!str) return '';
+  const d = new Date(str+'T00:00:00');
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+function renderDishes(){
+  ['breakfast','dinner'].forEach(type=>{
+    const prefix=type==='breakfast'?'b':'d';
+    const list = (S.dishes[type]||[]);
+    document.getElementById(prefix+'-dishes').innerHTML=`<div class="dish-grid">${list.map((d,i)=>{
+      const likers = FM_LIST.filter(f=>d.likes.includes(f.id));
+      const notFor = FM_LIST.filter(f=>!d.likes.includes(f.id));
+      const col = likers.length===3?'var(--green)':likers.length===2?'var(--amber)':'var(--m)';
+      const pref = likers.length===3?'Everyone likes':`${likers.map(f=>f.name).join(', ')}${notFor.length?' · not: '+notFor.map(f=>f.name).join(', '):''}`;
+      return `<div class="dish-item">
+        <div class="dish-dot" style="background:${col}"></div>
+        <div style="flex:1;">
+          <div class="di-name">${d.name}${d.weekend?'<span class="wknd-tag">wknd</span>':''}</div>
+          <div class="di-pref">${pref}</div>
+        </div>
+        <button class="del-btn" onclick="deleteDish('${type}',${i})">✕</button>
+      </div>`;
+    }).join('')}</div>`;
+  });
+}
+
+function renderSchedule(){
+  const cycle = new Date(S.cycleStart);
+  const msWeek = 7*24*3600*1000;
+  const weekIdx = Math.floor((todayDate - cycle)/msWeek);
+  const fmt = d=>`${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  let rows='';
+  for(let i=-2;i<=4;i++){
+    const wi=weekIdx+i;
+    const fm=FM_LIST[((wi%3)+3)%3];
+    const wStart=new Date(cycle.getTime()+wi*msWeek);
+    const wEnd=new Date(wStart.getTime()+6*24*3600*1000);
+    const isCurr=i===0;
+    const skips=(S.skippedDays||[]).filter(d=>{
+      const sd=new Date(d+'T00:00:00');return sd>=wStart&&sd<=wEnd;
+    }).length;
+    rows+=`<div class="sched-row ${isCurr?'current':''}">
+      <div class="av ${fm.av}" style="${isCurr?'width:40px;height:40px;font-size:14px;':''}">${fm.initials}</div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:700;color:var(--text);">${fm.name}${isCurr?'<span class="curr-badge">This week</span>':''}</div>
+        <div style="font-size:11px;color:var(--t2);">${fmt(wStart)} – ${fmt(wEnd)}${skips?` · ${skips} skipped`:''}</div>
+      </div>
+    </div>`;
+  }
+  document.getElementById('sched-rows').innerHTML=rows;
+
+  const ds = S.daysServed||{};
+  document.getElementById('days-served').innerHTML=FM_LIST.map(f=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);">
+      <div class="av ${f.av}">${f.initials}</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);flex:1;">${f.name}</div>
+      <div style="font-size:13px;font-weight:700;color:var(--amber);">${ds[f.id]||0} days</div>
+    </div>`).join('');
+
+  // Cooked history - last 7 days
+  const cooked = S.cookedDishes || {};
+  let histRows = '';
+  for(let i=0; i<7; i++){
+    const d = new Date(todayDate); d.setDate(d.getDate()-i);
+    const ds2 = d.toISOString().split('T')[0];
+    const entry = cooked[ds2];
+    if(!entry && i>0) continue;
+    const label = i===0?'Today':i===1?'Yesterday':fmtDate(ds2);
+    histRows+=`<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);align-items:flex-start;">
+      <div style="font-size:11px;font-weight:700;color:var(--t2);min-width:68px;padding-top:2px;">${label}</div>
+      <div style="flex:1;">
+        ${entry?.breakfast?`<div style="font-size:12px;font-weight:700;color:var(--text);">☀️ ${entry.breakfast}</div>`:''}
+        ${entry?.dinner?`<div style="font-size:12px;font-weight:700;color:var(--text);margin-top:2px;">🌙 ${entry.dinner}</div>`:''}
+        ${!entry?`<div style="font-size:12px;color:var(--t3);">–</div>`:''}
+      </div>
+    </div>`;
+  }
+  document.getElementById('cooked-history').innerHTML = histRows || '<div style="font-size:12px;color:var(--t3);">No history yet.</div>';
+}
+
+function renderAwayPage(){
+  const periods = (S.awayPeriods||[]).filter(p=>p.to>=todayStr);
+  const el = document.getElementById('away-periods-list');
+  if(!periods.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--t3);padding:8px 0;">No upcoming away periods.</div>';
+    return;
+  }
+  el.innerHTML=periods.map((p,i)=>{
+    const fm = FM_LIST.find(f=>f.id===p.who);
+    const isActive = todayStr>=p.from && todayStr<=p.to;
+    return `<div class="away-period-item">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="av ${fm.av}" style="width:28px;height:28px;font-size:10px;">${fm.initials}</div>
+          <div class="away-period-text">${fm.name} ${isActive?'<span style="font-size:10px;background:var(--m);color:#fff;padding:1px 7px;border-radius:8px;">Active</span>':''}</div>
+        </div>
+        <div class="away-period-dates">${fmtDate(p.from)} → ${fmtDate(p.to)}</div>
+      </div>
+      <button class="del-btn" onclick="removeAwayPeriod(${i})" style="font-size:13px;">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+window.showPage = function(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.main-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['today','dishes','schedule','away'][i]===p);
+  });
+  activePage=p;
+  if(p==='dishes') renderDishes();
+  if(p==='schedule') renderSchedule();
+  if(p==='away') renderAwayPage();
+  document.getElementById('scroll').scrollTop=0;
+};
+
+window.toggleAway = function(id){
+  S.flatmates[id].away = !S.flatmates[id].away;
+  if(S.flatmates[id].away) S.flatmates[id].eating=false;
+  else S.flatmates[id].eating=true;
+  renderFlatmates(); renderHero(); renderMealNotices();
+  document.getElementById('sug-area').innerHTML='';
+  saveToFirebase();
+};
+
+window.setEat = function(id,val){
+  S.flatmates[id].eating=val;
+  renderFlatmates(); renderMealNotices();
+  document.getElementById('sug-area').innerHTML='';
+  saveToFirebase();
+};
+
+window.toggleSkipAll = function(){
+  S.skipAll=!S.skipAll;
+  if(S.skipAll){
+    if(!(S.skippedDays||[]).includes(todayStr)){
+      S.skippedDays=(S.skippedDays||[]);
+      S.skippedDays.push(todayStr);
+    }
+  } else {
+    S.skippedDays=(S.skippedDays||[]).filter(d=>d!==todayStr);
+  }
+  renderAll();
+  document.getElementById('sug-area').innerHTML='';
+  saveToFirebase();
+};
+
+window.setMeal = function(m){
+  activeMeal=m;
+  document.getElementById('mt-b').className='meal-tab'+(m==='breakfast'?' active':'');
+  document.getElementById('mt-d').className='meal-tab'+(m==='dinner'?' active':'');
+  document.getElementById('sug-area').innerHTML='';
+  renderCookedBanner();
+};
+
+window.showCookedPicker = function(){
+  const allDishes = (S.dishes[activeMeal]||[]).map(d=>d.name);
+  const picker = document.getElementById('cooked-picker');
+  picker.innerHTML=`
+    <select class="cooked-select" id="cooked-dish-select">
+      <option value="">Select dish cooked…</option>
+      ${allDishes.map(d=>`<option value="${d}">${d}</option>`).join('')}
+    </select>
+    <button class="cooked-confirm-btn" onclick="confirmCooked()">✓ Confirm</button>`;
+};
+
+window.confirmCooked = function(){
+  const sel = document.getElementById('cooked-dish-select');
+  if(!sel||!sel.value) return;
+  if(!S.cookedDishes) S.cookedDishes={};
+  if(!S.cookedDishes[todayStr]) S.cookedDishes[todayStr]={};
+  S.cookedDishes[todayStr][activeMeal] = sel.value;
+  renderCookedBanner();
+  saveToFirebase();
+};
+
+window.clearCooked = function(meal){
+  if(S.cookedDishes?.[todayStr]?.[meal]){
+    delete S.cookedDishes[todayStr][meal];
+    renderCookedBanner();
+    saveToFirebase();
+  }
+};
+
+window.addDish = function(type){
+  const prefix=type==='breakfast'?'b':'d';
+  const nameEl=document.getElementById('new-'+prefix+'-name');
+  const name=nameEl.value.trim();
+  if(!name)return;
+  const likes=[];
+  if(type==='breakfast'){
+    if(document.getElementById('nb-m').checked) likes.push('mehak');
+    if(document.getElementById('nb-p').checked) likes.push('pragya');
+    if(document.getElementById('nb-i').checked) likes.push('ishika');
+    const weekend=document.getElementById('nb-we').checked;
+    S.dishes.breakfast.push({name,likes,weekend});
+  } else {
+    if(document.getElementById('nd-m').checked) likes.push('mehak');
+    if(document.getElementById('nd-p').checked) likes.push('pragya');
+    if(document.getElementById('nd-i').checked) likes.push('ishika');
+    S.dishes.dinner.push({name,likes});
+  }
+  nameEl.value='';
+  renderDishes();
+  saveToFirebase();
+};
+
+window.deleteDish = function(type,idx){
+  if(!confirm('Remove this dish?')) return;
+  S.dishes[type].splice(idx,1);
+  renderDishes();
+  saveToFirebase();
+};
+
+window.addAwayPeriod = function(){
+  const who = document.getElementById('away-who').value;
+  const from = document.getElementById('away-from').value;
+  const to = document.getElementById('away-to').value;
+  if(!from||!to||from>to){ alert('Please enter valid dates (from must be before to).'); return; }
+  if(!S.awayPeriods) S.awayPeriods=[];
+  S.awayPeriods.push({ id: Date.now(), who, from, to });
+  updateAwayFromPeriods();
+  renderAll();
+  saveToFirebase();
+};
+
+window.removeAwayPeriod = function(idx){
+  const visiblePeriods = (S.awayPeriods||[]).filter(p=>p.to>=todayStr);
+  const toRemove = visiblePeriods[idx];
+  S.awayPeriods = (S.awayPeriods||[]).filter(p=>p.id!==toRemove.id);
+  updateAwayFromPeriods();
+  renderAll();
+  saveToFirebase();
+};
+
+window.manualReset = function(){
+  const who = document.getElementById('manual-resp-select').value;
+  const from = document.getElementById('manual-from-date').value;
+  if(!from){ alert('Please select a start date.'); return; }
+  if(!confirm(`Assign duty to ${FM_LIST.find(f=>f.id===who).name} starting ${fmtDate(from)}?`)) return;
+  // Adjust cycleStart so that the selected person is on duty for the current week
+  // Find what offset from FM_LIST the person is (0,1,2)
+  const fmIdx = FM_LIST.findIndex(f=>f.id===who);
+  const fromDate = new Date(from+'T00:00:00');
+  // Adjust cycleStart such that FM_LIST[0] starts from cycleStart, etc.
+  // We want: weekIdx % 3 === fmIdx when date = fromDate
+  // weekIdx = floor((fromDate - cycleStart) / msWeek)
+  // We pick cycleStart = fromDate - fmIdx * msWeek (set week 0 = Mehak)
+  const msWeek = 7*24*3600*1000;
+  const newCycleStart = new Date(fromDate.getTime() - fmIdx * msWeek);
+  // Snap to Monday
+  const dow = newCycleStart.getDay()===0?6:newCycleStart.getDay()-1;
+  newCycleStart.setDate(newCycleStart.getDate()-dow);
+  S.cycleStart = newCycleStart.toISOString().split('T')[0];
+  S.lastServed[who] = from;
+  renderAll();
+  saveToFirebase();
+  alert(`Done! ${FM_LIST.find(f=>f.id===who).name} is now on duty.`);
+};
+
+window.getSuggestions = function(){
+  if(S.skipAll){document.getElementById('sug-area').innerHTML='<div class="err">Today is a skipped day!</div>';return;}
+  const eaters=FM_LIST.filter(f=>!isPersonAwayToday(f.id)&&S.flatmates[f.id].eating);
+  if(!eaters.length){document.getElementById('sug-area').innerHTML='<div class="err">No one is eating today!</div>';return;}
+
+  const recentlyCooked = getRecentlyCooked(activeMeal);
+  const available=(S.dishes[activeMeal]||[]).filter(d=>(!d.weekend||isWeekend) && !recentlyCooked.has(d.name));
+  const eaterIds=eaters.map(f=>f.id);
+
+  const scored = available.map(d=>{
+    const likers = eaters.filter(f=>(d.likes||[]).includes(f.id));
+    const nonLikers = eaters.filter(f=>!(d.likes||[]).includes(f.id));
+    const score = likers.length * 3 - nonLikers.length;
+    return {...d, likers, nonLikers, score};
+  }).filter(d=>d.likers.length>0);
+
+  scored.sort((a,b)=>b.score-a.score || Math.random()-0.5);
+  const top3 = scored.slice(0,3);
+
+  const reasons = (d) => {
+    if(d.likers.length===eaters.length) return `Everyone eating today loves this — perfect unanimous pick! 🎉`;
+    if(d.likers.length===eaters.length-1) return `Loved by ${d.likers.map(f=>f.name).join(' & ')} — great majority choice today.`;
+    if(d.likers.length===1) return `${d.likers[0].name}'s favourite — a treat for them today!`;
+    return `Works well for ${d.likers.map(f=>f.name).join(' & ')} eating today.`;
+  };
+
+  if(!top3.length){
+    // Fall back to including recently cooked if nothing left
+    const fallback = (S.dishes[activeMeal]||[]).filter(d=>(!d.weekend||isWeekend));
+    document.getElementById('sug-area').innerHTML=`<div class="err">All suitable dishes were cooked in the last 7 days! Showing options anyway:</div>` +
+      fallback.slice(0,3).map(d=>`<div class="sug-card"><div class="sug-name">${d.name}</div></div>`).join('');
+    return;
+  }
+
+  const recentList = recentlyCooked.size ? `<div class="notice n-purple" style="margin-top:10px;font-size:11px;">Excluding ${recentlyCooked.size} dish${recentlyCooked.size>1?'es':''} cooked in the last 7 days.</div>` : '';
+
+  document.getElementById('sug-area').innerHTML=recentList+top3.map((d,i)=>`
+    <div class="sug-card" style="border-left-color:${i===0?'var(--amber)':i===1?'var(--green)':'var(--is)'}">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:11px;font-weight:800;color:${i===0?'var(--amber)':i===1?'var(--green)':'var(--is)'};text-transform:uppercase;letter-spacing:0.06em;">#${i+1} pick</span>
+        ${d.likers.length===eaters.length?'<span style="font-size:11px;background:var(--green-l);color:var(--green);padding:2px 8px;border-radius:10px;font-weight:700;">All love it</span>':''}
+      </div>
+      <div class="sug-name" style="margin-top:5px;">${d.name}${d.weekend?'<span class="wknd-tag">wknd</span>':''}</div>
+      <div class="sug-reason">${reasons(d)}</div>
+      <div class="sug-tags" style="margin-top:8px;">
+        ${d.likers.map(f=>`<span class="tag ${TAG_CLASS[f.id]||'tag-m'}">${f.name} ✓</span>`).join('')}
+        ${d.nonLikers.map(f=>`<span class="tag" style="background:var(--card2);color:var(--t3);">${f.name} –</span>`).join('')}
+      </div>
+    </div>`).join('');
+};
+
+// Init
+renderAll();
+</script>
+
+<!-- Service worker for offline caching -->
+<script>
+if('serviceWorker' in navigator){
+  const swCode = `
+    const CACHE = 'flatmeals-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])).catch(()=>{}));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+    self.addEventListener('fetch', e => {
+      if(e.request.url.includes('firebaseio.com') || e.request.url.includes('googleapis.com/identitytoolkit')) return;
+      e.respondWith(
+        caches.match(e.request).then(cached => cached || fetch(e.request).then(resp => {
+          if(resp && resp.status===200 && resp.type==='basic'){
+            const clone = resp.clone();
+            caches.open(CACHE).then(c => c.put(e.request, clone));
+          }
+          return resp;
+        }).catch(() => cached))
+      );
+    });
+  `;
+  const swBlob = new Blob([swCode], {type:'text/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+}
+</script>
+</body>
+</html>
